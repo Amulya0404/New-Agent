@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Team Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .agent-card:nth-child(1) { animation-delay: 0.1s; }
+        .agent-card:nth-child(2) { animation-delay: 0.2s; }
+        .agent-card:nth-child(3) { animation-delay: 0.3s; }
+        .agent-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .agent-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .agent-icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+        }
+
+        .agent-info h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .agent-role {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .skills {
+            margin: 15px 0;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #667eea;
+            margin: 3px 3px 3px 0;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .btn-assign {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-assign:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .project-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.5s ease-out 0.5s both;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title span {
+            margin-right: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-collaborate {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1em;
+        }
+
+        .btn-collaborate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .output-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.5s ease-out 0.6s both;
+        }
+
+        .output-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .agent-output {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .agent-output-header {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .agent-output-content {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .stats-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            animation: fadeInUp 0.5s ease-out 0.7s both;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .agent-stats {
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Agent Team</h1>
+            <p>Intelligent Multi-Agent Collaboration System</p>
+        </div>
+
+        <div id="status-container"></div>
+
+        <div class="main-grid" id="agents-container">
+            <!-- Agent cards will be loaded here -->
+        </div>
+
+        <div class="project-section">
+            <div class="section-title">
+                <span>🚀</span> Create Collaborative Project
+            </div>
+            <div class="input-group">
+                <label for="projectName">Project Name</label>
+                <input type="text" id="projectName" placeholder="Enter project name...">
+            </div>
+            <div class="input-group">
+                <label for="projectDescription">Project Description</label>
+                <textarea id="projectDescription" rows="4" placeholder="Describe your project..."></textarea>
+            </div>
+            <button class="btn btn-collaborate" onclick="createProject()">
+                ✨ Start Team Collaboration
+            </button>
+        </div>
+
+        <div class="output-section" id="output-section" style="display:none;">
+            <div class="output-title">📊 Team Output</div>
+            <div id="output-container"></div>
+        </div>
+
+        <div class="stats-section">
+            <h2>📈 Team Statistics</h2>
+            <div class="stats-grid" id="stats-container">
+                <div class="stat-item">
+                    <div class="stat-number" id="total-agents">0</div>
+                    <div class="stat-label">Active Agents</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="total-tasks">0</div>
+                    <div class="stat-label">Tasks Completed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        function showStatus(message, type = 'info') {
+            const container = document.getElementById('status-container');
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.textContent = message;
+            container.innerHTML = '';
+            container.appendChild(statusDiv);
+            setTimeout(() => {
+                statusDiv.remove();
+            }, 5000);
+        }
+
+        async function loadAgents() {
+            try {
+                const response = await fetch(`${API_BASE}/agents`);
+                const agents = await response.json();
+                displayAgents(agents);
+                updateStats();
+            } catch (error) {
+                console.error('Error loading agents:', error);
+                showStatus('Failed to load agents', 'error');
+            }
+        }
+
+        function displayAgents(agents) {
+            const container = document.getElementById('agents-container');
+            container.innerHTML = '';
+
+            const iconMap = {
+                'Analyst': '📊',
+                'Creator': '🎨',
+                'Planner': '📋',
+                'Developer': '💻'
+            };
+
+            agents.forEach(agent => {
+                const card = document.createElement('div');
+                card.className = 'agent-card';
+                const icon = iconMap[agent.name] || '🤖';
+                
+                card.innerHTML = `
+                    <div class="agent-header">
+                        <div class="agent-icon">${icon}</div>
+                        <div class="agent-info">
+                            <h3>${agent.name}</h3>
+                            <div class="agent-role">${agent.role}</div>
+                        </div>
+                    </div>
+                    <div class="skills">
+                        ${agent.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                    </div>
+                    <input type="text" class="task-input" id="task-${agent.id}" placeholder="Enter task...">
+                    <button class="btn btn-assign" onclick="assignTask('${agent.id}')">
+                        📤 Assign Task
+                    </button>
+                    <div class="agent-stats">
+                        Tasks completed: <strong>${agent.tasks_completed}</strong>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function assignTask(agentId) {
+            const taskInput = document.getElementById(`task-${agentId}`);
+            const task = taskInput.value.trim();
+
+            if (!task) {
+                showStatus('Please enter a task', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/assign-task`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ agent_id: agentId, task })
+                });
+
+                const result = await response.json();
+                showStatus(`✅ Task assigned to ${result.agent}!`, 'success');
+                taskInput.value = '';
+                loadAgents();
+            } catch (error) {
+                console.error('Error assigning task:', error);
+                showStatus('Failed to assign task', 'error');
+            }
+        }
+
+        async function createProject() {
+            const projectName = document.getElementById('projectName').value.trim();
+            const projectDescription = document.getElementById('projectDescription').value.trim();
+
+            if (!projectName || !projectDescription) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                showStatus('🔄 Team collaborating on project...', 'info');
+
+                const response = await fetch(`${API_BASE}/project`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ project_name: projectName, description: projectDescription })
+                });
+
+                const result = await response.json();
+                displayOutput(result);
+                showStatus('✅ Project completed successfully!', 'success');
+                loadAgents();
+                updateStats();
+
+                // Clear inputs
+                document.getElementById('projectName').value = '';
+                document.getElementById('projectDescription').value = '';
+            } catch (error) {
+                console.error('Error creating project:', error);
+                showStatus('Failed to create project', 'error');
+            }
+        }
+
+        function displayOutput(result) {
+            const outputSection = document.getElementById('output-section');
+            const outputContainer = document.getElementById('output-container');
+            outputSection.style.display = 'block';
+
+            let html = `<div style="margin-bottom: 20px;"><strong>Project:</strong> ${result.project}</div>`;
+            
+            Object.entries(result.team_output).forEach(([agentId, agentOutput]) => {
+                html += `
+                    <div class="agent-output">
+                        <div class="agent-output-header">👤 ${agentOutput.agent_name}</div>
+                        <div class="agent-output-content">${agentOutput.response}</div>
+                    </div>
+                `;
+            });
+
+            outputContainer.innerHTML = html;
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const stats = await response.json();
+                
+                document.getElementById('total-agents').textContent = stats.total_agents;
+                document.getElementById('total-tasks').textContent = stats.total_tasks_completed;
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Load agents and stats on page load
+        window.addEventListener('load', () => {
+            loadAgents();
+            updateStats();
+        });
+
+        // Auto-refresh stats every 5 seconds
+        setInterval(updateStats, 5000);
+    </script>
+</body>
+</html>
